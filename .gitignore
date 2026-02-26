@@ -1,0 +1,9 @@
+# Frontend service - Vite
+
+.DS_Store
+.env
+.dockerignore
+node_modules/
+
+/.react-router/
+/build/
