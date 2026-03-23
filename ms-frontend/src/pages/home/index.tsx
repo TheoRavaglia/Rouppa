@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StatsBar } from './components/StatsBar';
 import { FeatureList } from './components/FeatureList';
 import { CategoryCard } from './components/CategoryCard';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface HomePageProps {
   onNavigate?: (path: string) => void;
@@ -12,10 +13,7 @@ interface HomePageProps {
 }
 
 export default function HomePage({ onNavigate, currentPage = '/' }: HomePageProps) {
-  const mockUser = {
-    role: 'user' as const,
-    name: 'João Silva',
-  };
+  const { user } = useAuth();
 
   const handleNavigation = (path: string) => {
     if (onNavigate) {
@@ -73,8 +71,8 @@ export default function HomePage({ onNavigate, currentPage = '/' }: HomePageProp
     const carousel = carouselRef.current;
     if (!carousel) return;
 
-    let scrollInterval: NodeJS.Timeout;
-    
+    let scrollInterval: ReturnType<typeof setInterval>;
+
     const startAutoScroll = () => {
       scrollInterval = setInterval(() => {
         setCurrentGroup((prev) => {
@@ -118,7 +116,7 @@ export default function HomePage({ onNavigate, currentPage = '/' }: HomePageProp
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--rouppa-background-beige)' }}>
       <Header 
-        user={mockUser} 
+        user={user} 
         notificationsCount={3} 
         currentPage={currentPage}
         onNavigate={onNavigate}

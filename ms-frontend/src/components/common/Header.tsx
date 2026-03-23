@@ -6,24 +6,18 @@ import {
   X,
   Bell,
   Store,
+  LogOut,
 } from "lucide-react";
 import { useState } from "react";
-
-interface AuthUser {
-  role: "visitor" | "user" | "shop" | "admin";
-  name?: string;
-  avatarUrl?: string;
-}
+import { useAuth } from "../../contexts/AuthContext";
 
 interface HeaderProps {
-  user?: AuthUser;
   notificationsCount?: number;
   currentPage?: string;
   onNavigate?: (path: string) => void;
 }
 
 export function Header({
-  user = { role: "visitor" },
   notificationsCount = 0,
   currentPage = "/",
   onNavigate,
@@ -31,14 +25,30 @@ export function Header({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
+  // Puxando os dados reais do contexto de autenticação
+  const { user, logout } = useAuth();
+
   const handleNavigation = (path: string) => {
     if (onNavigate) {
       onNavigate(path);
     }
     setMobileMenuOpen(false);
+    setDropdownOpen(false);
+  };
+
+  const handleLogout = () => {
+    logout();
+    setDropdownOpen(false);
+    if (onNavigate) {
+      onNavigate("/");
+    }
   };
 
   const isActive = (path: string) => currentPage === path;
+
+  // Determina o papel do usuário para renderizar o menu correto
+  // Se 'user' for undefined, tratamos como visitante
+  const userRole = user?.role || "visitor";
 
   return (
     <nav
@@ -161,43 +171,34 @@ export function Header({
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 className="flex items-center gap-2 text-white hover:opacity-80 transition"
               >
-                {user.avatarUrl ? (
-                  <img
-                    src={user.avatarUrl}
-                    alt="Avatar"
-                    className="w-8 h-8 rounded-full object-cover"
-                  />
-                ) : user.role === "shop" ? (
+                {/* Lógica de Ícone de Usuário */}
+                {userRole === "shop" ? (
                   <Store className="h-5 w-5" />
                 ) : (
                   <User className="h-5 w-5" />
                 )}
+
                 <span className="text-sm">
-                  {user.role === "visitor"
+                  {!user
                     ? "Welcome, guest"
-                    : `Hello, ${user.name}`}
+                    : `Hello, ${user.name.split(' ')[0]}`}
                 </span>
               </button>
 
               {/* Dropdown Menu */}
               {dropdownOpen && (
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50">
-                  {user.role === "visitor" && (
+                  {/* Menu para Visitantes */}
+                  {!user && (
                     <>
                       <button
-                        onClick={() => {
-                          handleNavigation("/login");
-                          setDropdownOpen(false);
-                        }}
+                        onClick={() => handleNavigation("/login")}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Login
                       </button>
                       <button
-                        onClick={() => {
-                          handleNavigation("/register");
-                          setDropdownOpen(false);
-                        }}
+                        onClick={() => handleNavigation("/register")}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Register
@@ -205,127 +206,65 @@ export function Header({
                     </>
                   )}
 
-                  {user.role === "user" && (
+                  {/* Menu para Usuário Comum */}
+                  {userRole === "user" && user && (
                     <>
                       <button
-                        onClick={() => {
-                          handleNavigation("/profile");
-                          setDropdownOpen(false);
-                        }}
+                        onClick={() => handleNavigation("/profile")}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Manage Profile
                       </button>
                       <button
-                        onClick={() => {
-                          handleNavigation("/my-products");
-                          setDropdownOpen(false);
-                        }}
+                        onClick={() => handleNavigation("/my-products")}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Manage Products
                       </button>
                       <button
-                        onClick={() => {
-                          handleNavigation("/product/new");
-                          setDropdownOpen(false);
-                        }}
+                        onClick={() => handleNavigation("/product/new")}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Register Product
                       </button>
                       <div className="border-t my-1"></div>
                       <button
-                        onClick={() => {
-                          handleNavigation("/logout");
-                          setDropdownOpen(false);
-                        }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={handleLogout}
+                        className="flex items-center w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 gap-2"
                       >
+                        <LogOut className="h-4 w-4" />
                         Logout
                       </button>
                     </>
                   )}
 
-                  {user.role === "shop" && (
+                  {/* Menu para Admin */}
+                  {userRole === "admin" && user && (
                     <>
                       <button
-                        onClick={() => {
-                          handleNavigation("/shop/products");
-                          setDropdownOpen(false);
-                        }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                      >
-                        Manage Products
-                      </button>
-                      <button
-                        onClick={() => {
-                          handleNavigation("/product/new");
-                          setDropdownOpen(false);
-                        }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                      >
-                        Register Product
-                      </button>
-                      <div className="border-t my-1"></div>
-                      <button
-                        onClick={() => {
-                          handleNavigation("/logout");
-                          setDropdownOpen(false);
-                        }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                      >
-                        Logout
-                      </button>
-                    </>
-                  )}
-
-                  {user.role === "admin" && (
-                    <>
-                      <button
-                        onClick={() => {
-                          handleNavigation("/admin/users");
-                          setDropdownOpen(false);
-                        }}
+                        onClick={() => handleNavigation("/admin/users")}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Manage Users
                       </button>
                       <button
-                        onClick={() => {
-                          handleNavigation("/admin/products");
-                          setDropdownOpen(false);
-                        }}
+                        onClick={() => handleNavigation("/admin/products")}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Manage Products
                       </button>
                       <button
-                        onClick={() => {
-                          handleNavigation("/admin/reports");
-                          setDropdownOpen(false);
-                        }}
+                        onClick={() => handleNavigation("/admin/reports")}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >
                         Reports
                       </button>
-                      <button
-                        onClick={() => {
-                          handleNavigation("/admin/settings");
-                          setDropdownOpen(false);
-                        }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                      >
-                        Settings
-                      </button>
                       <div className="border-t my-1"></div>
                       <button
-                        onClick={() => {
-                          handleNavigation("/logout");
-                          setDropdownOpen(false);
-                        }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={handleLogout}
+                        className="flex items-center w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 gap-2"
                       >
+                        <LogOut className="h-4 w-4" />
                         Logout
                       </button>
                     </>
@@ -389,32 +328,29 @@ export function Header({
                 </button>
               </li>
               <div className="border-t border-white/20 my-2"></div>
-              <li>
-                <button
-                  onClick={() => handleNavigation("/cart")}
-                  className="text-white hover:opacity-80 transition flex items-center gap-2"
-                >
-                  <ShoppingCart className="h-4 w-4" />
-                  Cart
-                </button>
-              </li>
-              <li>
-                <button className="text-white hover:opacity-80 transition flex items-center gap-2">
-                  <Bell className="h-4 w-4" />
-                  Notifications
-                  {notificationsCount > 0 && (
-                    <span
-                      className="text-white text-xs rounded-full px-2 py-0.5"
-                      style={{
-                        backgroundColor: "var(--rouppa-primary)",
-                      }}
+              {user ? (
+                <>
+                  <li className="px-1 py-2 text-white/60 text-xs uppercase tracking-widest">
+                    Account: {user.name}
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => handleNavigation("/profile")}
+                      className="text-white hover:opacity-80 transition block w-full text-left"
                     >
-                      {notificationsCount}
-                    </span>
-                  )}
-                </button>
-              </li>
-              {user.role === "visitor" ? (
+                      My Profile
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={handleLogout}
+                      className="text-red-400 hover:opacity-80 transition block w-full text-left"
+                    >
+                      Logout
+                    </button>
+                  </li>
+                </>
+              ) : (
                 <>
                   <li>
                     <button
@@ -426,24 +362,13 @@ export function Header({
                   </li>
                   <li>
                     <button
-                      onClick={() =>
-                        handleNavigation("/register")
-                      }
+                      onClick={() => handleNavigation("/register")}
                       className="text-white hover:opacity-80 transition block w-full text-left"
                     >
                       Register
                     </button>
                   </li>
                 </>
-              ) : (
-                <li>
-                  <button
-                    onClick={() => handleNavigation("/profile")}
-                    className="text-white hover:opacity-80 transition block w-full text-left"
-                  >
-                    Profile
-                  </button>
-                </li>
               )}
             </ul>
           </div>

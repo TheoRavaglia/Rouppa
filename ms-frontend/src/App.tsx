@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import CatalogPage from './pages/catalog/index';
+import { AuthProvider } from './contexts/AuthContext';
+import LoginPage from './pages/auth/login/index'
+import RegisterPage from './pages/auth/register/index'
 import HomePage from './pages/home/index';
+import CatalogPage from './pages/catalog/index';
+
 import { Footer } from './components/common/Footer';
 
 export default function App() {
@@ -36,6 +40,20 @@ export default function App() {
             onNavigate={handleNavigation}
           />
         );
+      case '/login':
+        return (
+          <LoginPage
+            currentPage={currentPage}
+            onNavigate={handleNavigation}
+          />
+        );
+      case '/register':
+        return (
+          <RegisterPage
+            currentPage={currentPage}
+            onNavigate={handleNavigation}
+          />
+        );
       default:
         return (
           <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'rgb(254, 243, 213)' }}>
@@ -60,5 +78,9 @@ export default function App() {
     }
   };
 
-  return renderPage();
+  return (
+    <AuthProvider>
+      {renderPage()}
+    </AuthProvider>
+  );
 }
